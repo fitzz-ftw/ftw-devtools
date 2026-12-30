@@ -39,6 +39,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: 3.16",
     "Topic :: Security",
 ]
 dependencies = ["platformdirs"]
@@ -66,11 +67,14 @@ doc = [
   "sphinx-design",
   "sphinx-mdinclude",
   "sphinxcontrib-mermaid",
+  "interrogate",
 ]
 
-dev = ["ftw-devtools[test,doc,lint]", "esbonio==0.16.5"]
+dev = ["ftw-devtools[test,doc,lint]", 
+  #"esbonio==0.16.5",
+  ]
 lint = ["ruff"]
-test = ["pytest", "pytest-mock", "pytest-cov"]
+test = ["pytest", "pytest-mock", "pytest-cov", "tox"]
 
 
 [tool.distutils.egg_info]

@@ -2,10 +2,10 @@ name: CI & CD
 
 on:
   push:
-    branches: [ main, development ] # Geändert auf main
+    branches: [ main ] # Geändert auf main
     tags: [ 'v*' ]
   pull_request:
-    branches: [ main, development ]
+    branches: [ main ]
 
 jobs:
   test:

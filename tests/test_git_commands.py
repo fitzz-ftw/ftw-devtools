@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, mock_open, patch
 
@@ -67,8 +68,12 @@ def test_run_git_command_generic_exception():
         with pytest.raises(RuntimeError) as exc_info:
             run_git_command(["status"])
 
-        # Hier sollte str(e) als Fallback genutzt werden
-        assert "Command '['git', 'status']' returned non-zero exit status 1" in str(exc_info.value)
+        expected = (
+            "Command ['git', 'status'] returned non-zero exit status 1"
+            if sys.version_info >= (3, 15)
+            else "Command '['git', 'status']' returned non-zero exit status 1"
+        )
+        assert expected in str(exc_info.value)
 
 def test_run_git_command_success():
     """Verify that run_git_command returns stripped stdout on success."""
@@ -224,7 +229,8 @@ def test_projektlogs_run_log_success():
     with (
         patch("os.chdir"),
         patch(
-            "fitzzftw.devtools.git_shortcuts.git_commands.get_git_log", return_value="some log history"
+            "fitzzftw.devtools.git_shortcuts.git_commands.get_git_log", 
+            return_value="some log history"
         ),
         patch("pathlib.Path.open", mock_file),
         patch("pathlib.Path.mkdir"),

@@ -55,9 +55,22 @@ class NotVerbosePrint:
             dtprint(*value, **printkw)
 
 class TestArtifactCollector:
-    """Collects and exports test artifacts to a safe location outside HOME."""
+    """
+    Collect and export test artifacts to a directory outside the home folder.
+
+    This helper resolves a target root path and copies test files into
+    subdirectories. It can remove existing files and folders inside the root
+    directory before starting a new run.
+    """
 
     def __init__(self, base_export_dir:str| Path, clean_dir:bool=True):
+        """
+        Initialize the collector and prepare the export root directory.
+
+        :param base_export_dir: Base path where exported artifacts are stored.
+        :param clean_dir: If True, remove existing entries inside the resolved
+            export root before creating the directory.
+        """
         self.export_root = Path(base_export_dir).resolve()
         if clean_dir:
             self._clean_dir()
@@ -66,15 +79,36 @@ class TestArtifactCollector:
 
     @property
     def base_dir(self) -> Path:
+        """
+        Return the resolved export root directory, **ro**.
+
+        :returns: Path to the export root directory.
+        """
         return self.export_root
 
     def _clean_dir(self):
+        """
+        Remove all files and subdirectories inside the export root.
+
+        :raises OSError: If an entry cannot be removed.
+        """
         if self.export_root.exists() and self.export_root.is_dir():
             for entry in self.export_root.iterdir():
                 shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
 
     def export(self, source_file: Path|str, target_subdir: str) -> Path:
-        """Copies a file to an external directory and returns the new path."""
+        """
+        Copy a file into a subdirectory of the export root.
+
+        Creates missing target subdirectories and preserves file metadata using
+        `shutil.copy2`.
+
+        :param source_file: Path to the source artifact file.
+        :param target_subdir: Relative subdirectory name under the export root.
+        :raises FileNotFoundError: If ``source_file`` does not exist.
+        :raises OSError: If creating directories or copying fails.
+        :returns: Path to the copied file inside the export root.
+        """
         source_file = Path(source_file)
         dest_dir = self.export_root / target_subdir
         dest_dir.mkdir(parents=True, exist_ok=True)
@@ -84,6 +118,12 @@ class TestArtifactCollector:
         return dest_path
 
     def __call__(self, source_file: Path | str, target_subdir: str) -> None:
+        """
+        Export a file by calling :meth:`export` and discarding its return path.
+
+        :param source_file: Path to the source artifact file.
+        :param target_subdir: Relative subdirectory name under the export root.
+        """
         self.export(source_file, target_subdir)
 
 if __name__ == "__main__": # pragma: no cover

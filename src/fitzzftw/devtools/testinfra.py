@@ -57,6 +57,11 @@ class TestHomeEnvironment:
         self._do_not_clean = False
 
     def __repr__(self) -> str:
+        """
+        Return a developer-readable string with the class name and base directory.
+
+        :returns: String representation of the instance.
+        """
         return f"{self.__class__.__name__}(base_dir='{self._base_dir.as_posix()}')"
 
     @property
@@ -374,6 +379,25 @@ class TestHomeEnvironment:
         # Ensure all parent directories of the target path exist
         target_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target_path)
+        return target_path
+
+    def copytree2cwd(self, source_dirname: str, target_dirname: str | None = None) -> Path:
+        """
+        Copy a directory tree from input_dir into the current working directory.
+
+        :param source_dirname: Name of the source directory inside input_dir.
+        :param target_dirname: Optional name of the target directory inside the
+            current working directory. If not set, source_dirname is used.
+        :raises FileNotFoundError: If source_dirname does not exist in input_dir.
+        :returns: Path to the copied target directory.
+        """
+        source_path = self.input_dir / source_dirname
+        if not source_path.exists():
+            raise FileNotFoundError(f"Source directory {source_dirname} not"
+                                    f" found in {self.input_dir}")
+        target_path = Path.cwd() / (target_dirname or source_dirname)
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source_path, target_path, dirs_exist_ok=True)
         return target_path
 
     def teardown(self) -> None:

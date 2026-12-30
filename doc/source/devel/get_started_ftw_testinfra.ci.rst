@@ -193,7 +193,7 @@ Copy Operations
 
 There are two copy operations for use in these environment:
 
-Copy from the 'input' director into the CWD.
+Copy from the 'input' directory into the CWD.
 
 >>> new_file = env.copy2cwd("testcopy.txt")
 >>> new_renamed_file = env.copy2cwd("testcopy.txt", "copytest.txt")
@@ -206,6 +206,20 @@ If the source file not exists:
 Traceback (most recent call last):
     ...
 FileNotFoundError: Source file non_existing_file.txt not found in ...testinput
+
+Copy a directory tree from the 'input' directory into the CWD.
+
+>>> dir4tree = env.copytree2cwd("testfolder1")
+
+>>> [item.as_posix() for item in dir4tree.iterdir()] #doctest: +ELLIPSIS
+['.../testoutput/testfolder1/testfile1.txt', '.../testoutput/testfolder1/testfolder2']
+
+If the directory does not exist this exception is raised:
+
+>>> env.copytree2cwd("notestfolder1")  #doctest: +ELLIPSIS
+Traceback (most recent call last):
+    ...
+FileNotFoundError: Source directory notestfolder1 not found in .../testinput
 
 And the other is to copy a file from CWD to another persistent directory
 named 'testdocinc'. This directory should although be in the repository,
